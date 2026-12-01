@@ -85,7 +85,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/private-logs"
           { xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version &&
-            curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip" &&
+            curl -fsSL --retry 2 --retry-all-errors -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" &&
             echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c - &&
             unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP" &&
             "$RUNNER_TEMP/xcodegen/bin/xcodegen" --version; } > "$RUNNER_TEMP/private-logs/tools.log" 2>&1 || { echo 'Tool preparation failed. Detailed logs require publish_diagnostics.'; exit 1; }
